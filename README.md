@@ -14,16 +14,18 @@ your DCS folder on the PC, and the display picks up the data over your home WiFi
 
 ## 1. Connect the display to your WiFi
 
-Skip this if you've already done it: the bottom of the display then shows a network address (like `192.168.1.57`).
+Skip this if you've already done it: just after power-up (once the start-up test pattern is done), the bottom
+of the display shows its network address (like `192.168.1.57`) for a few seconds.
 
 1. Plug the display into USB-C power. The first time, it opens its own WiFi network called **RWR-Setup**
-   for 5 minutes (the screen shows `SETUP: RWR-Setup`).
-2. On your phone, join **RWR-Setup**. A setup page opens by itself. If it doesn't, open a browser and go to `192.168.4.1`.
+   for 5 minutes (the screen shows `SETUP: RWR-Setup`). On the 2.8" display it's called **RWR28-Setup**.
+2. On your phone, join **RWR-Setup** (or **RWR28-Setup**). A setup page opens by itself. If it doesn't, open a
+   browser and go to `192.168.4.1`.
 3. Tap **Configure WiFi**, choose your home network, enter its password, and tap **Save**.
-4. The display connects and shows its network address at the bottom of the screen.
+4. The display connects and shows its network address at the bottom of the screen for a few seconds.
 
 To change networks later: unplug the display, then **hold the MUTE button while plugging it back in**
-and keep holding for 3 seconds. The saved WiFi is cleared and **RWR-Setup** opens again.
+and keep holding for 3 seconds. The saved WiFi is cleared and the setup network opens again.
 
 ## 2. Add the file to DCS
 
@@ -63,7 +65,8 @@ a few miles away, set to **Weapon Hold** so it searches but doesn't fire.
 
 | What you see | What to do |
 |---|---|
-| Display stays on **DEMO** in a mission | Check the line at the end of Export.lua is spelled exactly as above, then restart DCS. Check the display shows a network address (step 1). |
+| Display stays on **DEMO** and shows a white-and-grey wedge face | That's the ALQ-172 face, which runs its demo only and doesn't show DCS. Double press MUTE to step to another face. |
+| Display stays on **DEMO** in a mission | Check the line at the end of Export.lua is spelled exactly as above, then restart DCS. Check the display shows a network address just after power-up (step 1). |
 | Works in single player, not on a server | The server has to allow sensor data export. Many do; some don't. Single player always works. |
 | Still nothing | Some routers and mesh/guest networks block the "send to everyone" message the script uses. Open BenchCrow_RWR_Export.lua in Notepad, find `local ESP_IP = ""`, and put the address your display shows between the quotes, e.g. `local ESP_IP = "192.168.1.57"`. |
 | Threats appear mirrored left/right | In the script, change `local AZ_SIGN = 1` to `local AZ_SIGN = -1`. |

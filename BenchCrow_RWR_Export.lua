@@ -11,6 +11,8 @@ local ESP_IP   = ""               -- leave "" to reach the display anywhere on y
 local ESP_PORT = 7778
 local RATE_HZ  = 20
 local AZ_SIGN  = 1                -- set to -1 if threats show mirrored left/right
+local EL_LEVEL_DEG = 10           -- SPO-15 B/H lamps: a threat within this many degrees of your altitude
+                                  -- counts as level (both lit); higher = above (B), lower = below (H)
 
 package.path  = package.path  .. ";" .. lfs.currentdir() .. "/LuaSocket/?.lua"
 package.cpath = package.cpath .. ";" .. lfs.currentdir() .. "/LuaSocket/?.dll"
@@ -51,6 +53,21 @@ local CODES_LC = {}
 for k, v in pairs(CODES) do CODES_LC[k:lower()] = v end
 local function lookup(n) return n and CODES_LC[n:lower()] end
 
+-- Elevation of a threat as seen from your aircraft, for the SPO-15's B (above) / H (below) lamps:
+-- flag U = more than EL_LEVEL_DEG above you, D = more than EL_LEVEL_DEG below, nothing = about level.
+-- DCS's radar warning data has no elevation, so it's worked out from the unit's position. When DCS
+-- doesn't give the position (some multiplayer servers), no flag is sent and both lamps light.
+local function elevFlag(obj, me)
+  if not (obj and me and obj.Position and me.Position) then return "" end
+  local dx = obj.Position.x - me.Position.x
+  local dz = obj.Position.z - me.Position.z
+  local dy = obj.Position.y - me.Position.y
+  local el = math.deg(math.atan2(dy, math.sqrt(dx * dx + dz * dz)))
+  if el > EL_LEVEL_DEG then return "U" end
+  if el < -EL_LEVEL_DEG then return "D" end
+  return ""
+end
+
 -- ring 0 = inner (most lethal) .. 2 = outer
 local RING = { missile_radio_guided = 0, lock = 0, track_while_scan = 1, scan = 2 }
 
@@ -87,6 +104,8 @@ end
 local function buildPacket()
   local parts = { "RWR" }
   local tws = LoGetTWSInfo()
+  local okMe, me = pcall(LoGetSelfData)
+  if not okMe or type(me) ~= "table" then me = nil end
   if tws and tws.Emitters then
     local function isLaser(e)
       return tostring(e.SignalType or ""):lower():find("laser") ~= nil
@@ -102,10 +121,10 @@ local function buildPacket()
       if e.Type then
         name = LoGetNameByType(e.Type.level1, e.Type.level2, e.Type.level3, e.Type.level4)
       end
-      local objName
+      local objName, obj
       if e.ID and LoGetObjectById then
         local ok, o = pcall(LoGetObjectById, e.ID)
-        if ok and type(o) == "table" then objName = o.Name end
+        if ok and type(o) == "table" then objName = o.Name; obj = o end
       end
       local air   = e.Type and e.Type.level1 == 1
       local naval = e.Type and e.Type.level1 == 3
@@ -122,6 +141,7 @@ local function buildPacket()
         if i == best then flags = flags .. "P" end
         if air then flags = flags .. "A" end
         if sig == "missile_radio_guided" then flags = flags .. "L" end
+        flags = flags .. elevFlag(obj, me)                  -- U above / D below (SPO-15 B/H lamps)
         parts[#parts + 1] = string.format("%s,%.0f,%d,%s", code, az, RING[sig] or 2, flags)
       end
     end

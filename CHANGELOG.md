@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1 (November 2026)
+
+- Sends whether each threat is above you, below you or about level, for the SPO-15 display's
+  В (above) / Н (below) lamps. A threat within 10° of your altitude counts as level (both lamps);
+  change `EL_LEVEL_DEG` at the top of the file to adjust. Older displays ignore it.
+- Setup page: the network address shows for a few seconds after power-up; the 2.8" display's setup network
+  is RWR28-Setup; the ALQ-172 face is demo only (double press MUTE to change face).
+
 ## 1.0 (November 2026)
 
 - First public release for the Bench Crow RWR display.
