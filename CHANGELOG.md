@@ -1,5 +1,10 @@
 # Changelog
 
+## Setup page (November 30, 2026)
+
+- Note that live mode depends on DCS World and the home network, and that the display always works in demo mode.
+  The script itself is unchanged (still 1.1).
+
 ## 1.1 (November 2026)
 
 - Sends whether each threat is above you, below you or about level, for the SPO-15 display's

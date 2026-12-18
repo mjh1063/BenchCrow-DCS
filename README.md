@@ -63,6 +63,10 @@ a few miles away, set to **Weapon Hold** so it searches but doesn't fire.
 
 ## If it doesn't work
 
+Live mode depends on DCS World and your home network: a DCS update, router or firewall settings, or the
+aircraft you fly can affect it, so it may not work in every setup. The display always works on its own in
+demo mode. Most problems are fixed by one of these:
+
 | What you see | What to do |
 |---|---|
 | Display stays on **DEMO** and shows a white-and-grey wedge face | That's the ALQ-172 face, which runs its demo only and doesn't show DCS. Double press MUTE to step to another face. |
